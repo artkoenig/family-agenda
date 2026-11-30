@@ -40,6 +40,11 @@ const migrationLockTimeoutMs = 5_000;
 export function connectPostgres(databaseUrl: string): PostgresConnection {
   // Idle connections close after ten seconds, also for a Family a core in supplied mode opened (ADR-0003).
   const pool = new pg.Pool({ connectionString: databaseUrl, idleTimeoutMillis: 10_000 });
+  // An idle connection fails when Postgres restarts; the pool drops it and the next query opens a
+  // new one. Unhandled, the pool's error event would end the process.
+  pool.on("error", (error) => {
+    console.warn(`An idle connection to Postgres closed: ${error.message}`);
+  });
   const db = drizzle(pool, { schema });
   return {
     db,
