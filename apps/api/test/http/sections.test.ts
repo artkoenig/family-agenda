@@ -122,7 +122,7 @@ describe("the platform's sections of the Admin area", () => {
       const html = await response.text();
       expect(html).not.toContain("home.example.org");
     }
-    expect(navigationOf(await (await get("/admin/recovery-kit")).text()).at(-1)?.entries).toHaveLength(2);
+    expect(navigationOf(await (await get("/admin/recovery-kit")).text())).toHaveLength(0);
   });
 
   it("ask for a sign-in first", async () => {

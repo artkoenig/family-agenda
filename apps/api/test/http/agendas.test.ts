@@ -120,6 +120,16 @@ describe("Agendas over HTTP", () => {
     expect((await instance.get("/family-members/nobody/photo")).status).toBe(404);
   });
 
+  it("previews a Family Member's photo in the dialog that edits them, and no photo for one without", async () => {
+    const cookie = await signIn();
+
+    const withPhoto = await (await instance.get(`/admin/family-members/${mia}`, { cookie })).text();
+    const without = await (await instance.get(`/admin/family-members/${leo}`, { cookie })).text();
+
+    expect(withPhoto).toContain(`<img class="fam-looks__photo" src="/family-members/${mia}/photo" data-photo="/family-members/${mia}/photo"`);
+    expect(without).toMatch(/<img class="fam-looks__photo" hidden=""/);
+  });
+
   it("lets an Admin add a Family Member with a photo and create an Agenda for them", async () => {
     const cookie = await signIn();
     const form = new FormData();
@@ -266,7 +276,7 @@ describe("Agendas over HTTP", () => {
     expect(vera).toMatchObject({ colour: 5, avatar: "fox" });
     const list = await (await instance.get("/admin/family-members", { cookie })).text();
     expect(list).toContain('fam-avatar--m5" aria-hidden="true"><img class="fam-avatar__animal" src="/static/avatars/fox.svg" alt=""/>');
-    expect(list).toContain("Shows the fox");
+    expect(list).toContain("Avatar: Fox");
     expect(list).toContain("Shows the initial");
 
     const changed = await instance.post(`/admin/family-members/${vera?.id}`, { name: "Vera", avatar: "owl" }, { cookie });
@@ -278,7 +288,7 @@ describe("Agendas over HTTP", () => {
 
     const unknown = await instance.post(`/admin/family-members/${vera?.id}`, { name: "Vera", avatar: "dragon" }, { cookie });
     expect(unknown.status).toBe(400);
-    expect(await unknown.text()).toContain("Choose one of the animals, or the initial.");
+    expect(await unknown.text()).toContain("Choose one of the avatars, or the initial.");
     const unknownAdded = await instance.post("/admin/family-members", { name: "Zoe", avatar: "dragon" }, { cookie });
     expect(unknownAdded.status).toBe(400);
     const badColour = await instance.post("/admin/family-members", { name: "Zoe", colour: "0" }, { cookie });

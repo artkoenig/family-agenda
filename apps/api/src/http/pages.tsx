@@ -453,34 +453,9 @@ function AdminLayout(props: {
           </form>
         </div>
       </header>
-      <div class="fam-settings">
-        <nav class="fam-settings__nav" aria-label={t.settings.title}>
-          {settingsGroups(translation).map((group) => (
-            <>
-              <span class="fam-settings__group">{group.name}</span>
-              {group.sections.filter((section) => section.id !== "admins" || admin.settings.admins !== null).map((section) => {
-                const summary = section.summary(admin);
-                return (
-                  <a
-                    class="fam-navitem"
-                    href={href(prefix, section.href)}
-                    aria-current={current === section.id ? "page" : undefined}
-                  >
-                    <SectionIcon id={section.id} />
-                    <span class="fam-navitem__text">
-                      <span class="fam-navitem__label">{section.label}</span>
-                      <NavSummary summary={summary} />
-                    </span>
-                  </a>
-                );
-              })}
-            </>
-          ))}
-          <PlatformSectionsNav sections={admin.sections} current={props.platformSection} />
-          <span class="fam-settings__version">
-            {t.settings.version(admin.settings.version)}
-          </span>
-        </nav>
+      {/* Until the Recovery Kit is saved, nothing else opens, so that no list of sections is shown. */}
+      <div class={admin.settings.kitSaved ? "fam-settings" : "fam-settings fam-settings--single"}>
+        {admin.settings.kitSaved ? <SettingsNav admin={admin} current={current} platformSection={props.platformSection} /> : null}
         <main class="fam-settings__main">
           {admin.settings.failingSources > 0 ? (
             <div class="fam-banner fam-banner--problem" role="status">
@@ -505,6 +480,43 @@ function AdminLayout(props: {
       {/* Where a dialog opens, also one loaded on its own into the open page (`DialogLink`). */}
       <div id="fam-dialog-slot">{props.dialog}</div>
     </Layout>
+  );
+}
+
+/** The settings list: the sections in their groups, the platform's, and the release. */
+function SettingsNav(props: { admin: SignedInAdmin; current: SectionId | null; platformSection: string | undefined }) {
+  const prefix = usePathPrefix();
+  const { admin, current } = props;
+  const translation = useTranslation();
+  const { t } = translation;
+  return (
+    <nav class="fam-settings__nav" aria-label={t.settings.title}>
+      {settingsGroups(translation).map((group) => (
+        <>
+          <span class="fam-settings__group">{group.name}</span>
+          {group.sections.filter((section) => section.id !== "admins" || admin.settings.admins !== null).map((section) => {
+            const summary = section.summary(admin);
+            return (
+              <a
+                class="fam-navitem"
+                href={href(prefix, section.href)}
+                aria-current={current === section.id ? "page" : undefined}
+              >
+                <SectionIcon id={section.id} />
+                <span class="fam-navitem__text">
+                  <span class="fam-navitem__label">{section.label}</span>
+                  <NavSummary summary={summary} />
+                </span>
+              </a>
+            );
+          })}
+        </>
+      ))}
+      <PlatformSectionsNav sections={admin.sections} current={props.platformSection} />
+      <span class="fam-settings__version">
+        {t.settings.version(admin.settings.version)}
+      </span>
+    </nav>
   );
 }
 
@@ -746,11 +758,65 @@ function RemoveForm(props: { id: string; action: string }) {
   );
 }
 
+/** A section's one action, adding to its list: every section says "Add" and shows a plus. */
 const addButton = (href: string, label: string) => (
-  <a class="fam-button fam-button--primary" href={href}>
+  <a class="fam-button fam-button--primary fam-button--add" href={href}>
     {label}
   </a>
 );
+
+/** What a section without anything in it yet is for, and how to start. */
+function EmptyState(props: { title: string; body: string; action?: Child }) {
+  return (
+    <section class="fam-empty-state">
+      <h2 class="fam-empty-state__title">{props.title}</h2>
+      <p class="fam-empty-state__body">{props.body}</p>
+      {props.action}
+    </section>
+  );
+}
+
+/**
+ * The steps from a new Instance to an Agenda that shows something, while one of them is still
+ * open: Family Members, an Agenda, a Source, and the AI that reads mailboxes, which is optional.
+ */
+function SetupChecklist(props: { settings: SettingsSummary }) {
+  const prefix = usePathPrefix();
+  const { t } = useTranslation();
+  const c = t.setup;
+  const { settings } = props;
+  const steps = [
+    { done: settings.members.length > 0, label: c.members, hint: c.membersHint, href: "/admin/family-members/new" },
+    { done: settings.agendas > 0, label: c.agenda, hint: c.agendaHint, href: "/admin/agendas/new" },
+    { done: settings.sources > 0, label: c.source, hint: c.sourceHint, href: "/admin/sources" },
+    { done: settings.llm !== null, label: c.llm, hint: c.llmHint, href: "/admin/llm" },
+  ] as const;
+  if (steps.slice(0, 3).every((step) => step.done)) return null;
+  const next = steps.find((step) => !step.done);
+  return (
+    <section class="fam-sheet fam-checklist" aria-labelledby="setup-title">
+      <h2 id="setup-title" class="fam-sheet__title">{c.title}</h2>
+      <p class="fam-group__intro">{c.intro}</p>
+      <ol class="fam-checklist__steps">
+        {steps.map((step, index) => (
+          <li class={step.done ? "fam-checklist__step fam-checklist__step--done" : "fam-checklist__step"}>
+            <span class="fam-checklist__mark" aria-hidden="true">{step.done ? "✓" : String(index + 1)}</span>
+            <span class="fam-checklist__text">
+              {step.done ? (
+                <span class="fam-checklist__label">{step.label}</span>
+              ) : (
+                <a class="fam-checklist__label" href={href(prefix, step.href)} aria-current={step === next ? "step" : undefined}>
+                  {step.label}
+                </a>
+              )}
+              <span class="fam-checklist__hint">{step.done ? c.done : step.hint}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 /** The kit as a text file to download. */
 export function recoveryKitText(kit: RecoveryKit, t: Catalogue): string {
@@ -771,7 +837,7 @@ export function RecoveryKitPage(props: {
   const k = t.recoveryKit;
   return (
     <AdminLayout title={k.title} admin={props.admin} current="recovery-kit">
-      <SectionHeader title={k.title} description={k.description} />
+      <SectionHeader title={k.title} />
       {props.confirmed ? (
         <div class="fam-banner fam-banner--success" role="status">
           <span class="fam-banner__glyph" aria-hidden="true">
@@ -865,13 +931,16 @@ function parseAvatarOrNone(raw: string | undefined): MemberAvatar | null {
 }
 
 /**
- * A Family Member's colour and animal, with a preview that follows what is chosen: the stylesheets
- * colour it after the checked colour, and `avatars.css` puts the checked animal on it.
+ * A Family Member's colour and avatar, with a preview that follows what is chosen: the stylesheets
+ * colour it after the checked colour, and `avatars.css` puts the checked avatar on it. A photo, the
+ * one they have (`photo`) or the one chosen to upload (the layout's script), covers both. The
+ * preview is what picks the photo (`PhotoPicker`).
  */
 function LooksFields(props: {
   name: string;
   colour: MemberColour;
   avatar: MemberAvatar | null;
+  photo?: string | undefined;
   m: Catalogue["members"];
 }) {
   const prefix = usePathPrefix();
@@ -880,11 +949,11 @@ function LooksFields(props: {
   return (
     <div class="fam-looks">
       <div class="fam-looks__head">
-        <span class="fam-avatar fam-looks__preview" aria-hidden="true">
-          <span class="fam-looks__initial">{initial}</span>
-        </span>
+        <PhotoPicker initial={initial} photo={props.photo} m={m} />
         <small>{m.looksHint}</small>
       </div>
+      {/* While a photo stands in for them, the colour and avatar are not chosen. */}
+      <div class="fam-looks__choices">
       <fieldset>
         <legend>{m.colour}</legend>
         <div class="fam-swatches">
@@ -901,8 +970,11 @@ function LooksFields(props: {
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend>{m.avatar}</legend>
+      {/* The animals fold away while none is chosen; the preview shows the one that is. */}
+      <details class="fam-looks__animals" open={props.avatar !== null}>
+        <summary class="fam-looks__animals-summary">{m.avatar}</summary>
+        <fieldset>
+        <legend class="fam-visually-hidden">{m.avatar}</legend>
         <div class="fam-swatches">
           <label class="fam-swatch fam-swatch--animal" title={m.noAnimal}>
             <input type="radio" name="avatar" value="" checked={props.avatar === null} aria-label={m.noAnimal} />
@@ -921,7 +993,40 @@ function LooksFields(props: {
             </label>
           ))}
         </div>
-      </fieldset>
+        </fieldset>
+      </details>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The preview of a Family Member's avatar, which picks a photo to upload when clicked, with a badge
+ * to remove the photo it shows. Both inputs lie invisibly in their controls; the stylesheet shows the
+ * badge only over a photo, and the layout's script keeps the two in step.
+ */
+function PhotoPicker(props: { initial: string; photo: string | undefined; m: Catalogue["members"] }) {
+  const { m } = props;
+  const pick = props.photo === undefined ? m.choosePhoto : m.replacePhoto;
+  return (
+    <div class="fam-looks__picker">
+      <label class="fam-avatar fam-looks__preview" title={pick}>
+        <input name="photo" type="file" accept={photoTypes.join(",")} class="fam-looks__file" aria-label={pick} />
+        <span class="fam-looks__initial" aria-hidden="true">{props.initial}</span>
+        <img class="fam-looks__photo" src={props.photo} data-photo={props.photo} hidden={props.photo === undefined} alt="" />
+        <span class="fam-looks__camera" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8h3l2-3h6l2 3h3v11H4z"></path>
+            <circle cx="12" cy="13" r="3.5"></circle>
+          </svg>
+        </span>
+      </label>
+      <label class="fam-looks__remove" title={m.removePhoto}>
+        <input type="checkbox" name="removePhoto" value="yes" aria-label={m.removePhoto} />
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </label>
     </div>
   );
 }
@@ -977,26 +1082,13 @@ function EditMemberDialog(props: {
           />
           <small>{m.nameHint}</small>
         </div>
-        <LooksFields name={edited.name} colour={edited.colour} avatar={edited.avatar} m={m} />
-        <div class="fam-field">
-          <label for="photo">
-            {edited.hasPhoto ? m.replacePhoto : m.photo}
-          </label>
-          <input
-            id="photo"
-            name="photo"
-            type="file"
-            accept={photoTypes.join(",")}
-          />
-          {edited.hasPhoto ? (
-            <label>
-              <input type="checkbox" name="removePhoto" value="yes" />{" "}
-              {m.removePhoto}
-            </label>
-          ) : (
-            <small>{m.photoHint}</small>
-          )}
-        </div>
+        <LooksFields
+          name={edited.name}
+          colour={edited.colour}
+          avatar={edited.avatar}
+          photo={edited.hasPhoto ? href(prefix, `/family-members/${edited.id}/photo`) : undefined}
+          m={m}
+        />
         <DialogFooter
           closeHref={href(prefix, "/admin/family-members")}
           submit={commonSave}
@@ -1050,16 +1142,6 @@ function AddMemberDialog(props: {
           avatar={parseAvatarOrNone(adding.avatar)}
           m={m}
         />
-        <div class="fam-field">
-          <label for="photo">{m.photo}</label>
-          <input
-            id="photo"
-            name="photo"
-            type="file"
-            accept={photoTypes.join(",")}
-          />
-          <small>{m.photoHint}</small>
-        </div>
         <DialogFooter closeHref={href(prefix, "/admin/family-members")} submit={m.add} />
       </form>
     </Dialog>
@@ -1103,11 +1185,16 @@ export function FamilyMembersPage(props: {
       <SectionHeader
         title={m.title}
         description={m.description}
-        action={addButton(href(prefix, "/admin/family-members/new"), m.add)}
+        action={props.members.length > 0 ? addButton(href(prefix, "/admin/family-members/new"), m.add) : null}
       />
+      <SetupChecklist settings={props.admin.settings} />
       <Problem message={props.problem} />
       {props.members.length === 0 ? (
-        <p class="fam-empty">{m.none}</p>
+        <EmptyState
+          title={m.none}
+          body={m.emptyBody}
+          action={addButton(href(prefix, "/admin/family-members/new"), m.add)}
+        />
       ) : (
         <section class="fam-sheet">
           <ul class="fam-rows">
@@ -1269,11 +1356,15 @@ export function AgendasPage(props: {
       <SectionHeader
         title={v.title}
         description={v.description}
-        action={addButton(href(prefix, "/admin/agendas/new"), v.create)}
+        action={props.agendas.length > 0 ? addButton(href(prefix, "/admin/agendas/new"), v.create) : null}
       />
       <Problem message={props.problem} />
       {props.agendas.length === 0 ? (
-        <p class="fam-empty">{v.none}</p>
+        <EmptyState
+          title={v.none}
+          body={v.emptyBody}
+          action={addButton(href(prefix, "/admin/agendas/new"), v.create)}
+        />
       ) : (
         <section class="fam-sheet">
           <ul class="fam-rows">
@@ -1415,7 +1506,7 @@ export function SourcesPage(props: {
     <AdminLayout title={s.title} admin={props.admin} current="sources">
       <SectionHeader title={s.title} description={s.description} />
       {props.sourceTypes.length === 0 && leftBehind.length === 0 ? (
-        <p class="fam-empty">{s.none}</p>
+        <EmptyState title={s.none} body={s.emptyBody} />
       ) : null}
       <ul class="fam-type-cards">
         {props.sourceTypes.map((type) => (
@@ -1777,7 +1868,7 @@ function AddSourceButton(props: {
   return (
     <div class="fam-group__actions">
       <DialogLink
-        class="fam-button fam-button--quiet fam-button--add"
+        class="fam-button fam-button--secondary fam-button--add"
         href={href(
           prefix,
           `/admin/sources/new?type=${encodeURIComponent(sourceTypeId)}`,
@@ -2687,12 +2778,14 @@ function SourceRow(props: {
       <a class="fam-row__link" href={href(prefix, sourceHref(source.id))}>
         <span class="fam-row__main">
           <span class="fam-row__label">
-            {name}
+            <span class="fam-ellipsis" title={name}>{name}</span>
             {source.shown ? null : (
               <span class="fam-chip fam-chip--small">{s.hidden}</span>
             )}
           </span>
-          {meta !== "" ? <span class="fam-row__hint">{meta}</span> : null}
+          {meta !== "" ? (
+            <span class="fam-row__hint fam-ellipsis" title={meta}>{meta}</span>
+          ) : null}
           <PendingValues source={source} form={form} />
           {concerns.length > 0 ? (
             <span class="fam-row__hint">
@@ -4063,6 +4156,20 @@ function ChoiceField(props: {
   );
 }
 
+/**
+ * The status in the AI page's header: loaded after the page for a supplied endpoint, "Not set up"
+ * while there is none, and for a saved one filled in by `/admin/llm/status` with its models.
+ */
+function LlmHeaderStatus(props: { supplied: boolean; configured: boolean }) {
+  const { t } = useTranslation();
+  if (props.supplied) return <span id="llm-status"><HeaderStatusLoader /></span>;
+  return (
+    <span id="llm-status">
+      {props.configured ? null : <span class="fam-chip fam-chip--waiting">{t.settings.notSetUp}</span>}
+    </span>
+  );
+}
+
 export function LlmEndpointPage(props: {
   admin: SignedInAdmin;
   endpoint: LlmEndpointSummary | null;
@@ -4087,9 +4194,7 @@ export function LlmEndpointPage(props: {
       <SectionHeader
         title={l.title}
         status={
-          <span id="llm-status">
-            {props.supplied ? <HeaderStatusLoader /> : null}
-          </span>
+          <LlmHeaderStatus supplied={props.supplied} configured={endpoint !== null} />
         }
         description={l.description}
       />
@@ -4262,7 +4367,7 @@ function TestConnectionButton() {
     <div class="fam-field">
       <button
         type="button"
-        class="fam-button"
+        class="fam-button fam-button--secondary"
         hx-post={href(prefix, "/admin/llm/test")}
         hx-include="#baseUrl, #apiKey, #model"
         hx-target="#model-field"
@@ -4536,14 +4641,15 @@ function OcrLanguageList(props: { languages: LanguageSettings }) {
         <form method="post" action={href(prefix, "/admin/llm/ocr")} class="fam-inline-add">
           <label for="add-ocr">{l.addLanguage}</label>
           <div class="fam-inline-add__controls">
-            <select id="add-ocr" name="language">
+            <select id="add-ocr" name="language" required>
+              <option value="" selected disabled>{l.chooseLanguage}</option>
               {addable.map((language) => (
                 <option value={language}>{ocrLanguageName(language)}</option>
               ))}
             </select>
             <button
               type="submit"
-              class="fam-button fam-button--quiet fam-button--add"
+              class="fam-button fam-button--secondary fam-button--add"
             >
               {l.add}
             </button>
@@ -4662,8 +4768,9 @@ export function DisplayPage(props: {
     <AdminLayout title={d.title} admin={props.admin} current="display">
       <SectionHeader title={d.title} description={d.description} />
       <Problem message={props.problem} />
-      {/* One card: each setting is saved on its own as soon as it changes. */}
+      {/* Each setting is saved on its own as soon as it changes. */}
       <section class="fam-sheet">
+        <Group title={d.instanceGroup} intro={d.instanceGroupIntro} level={2}>
         <div class="fam-group__fields">
           <form method="post" action={href(prefix, "/admin/display")} class="fam-field">
             <label for="language">{d.familyLanguage}</label>
@@ -4685,6 +4792,12 @@ export function DisplayPage(props: {
             <small>{d.timeZoneHint}</small>
             <NoScriptSave label={t.common.save} />
           </form>
+        </div>
+        </Group>
+      </section>
+      <section class="fam-sheet">
+        <Group title={d.browserGroup} level={2}>
+        <div class="fam-group__fields">
           <div class="fam-field">
             {/* Saved in this browser as soon as it changes, so that there is no form. */}
             <label for="theme">{d.theme}</label>
@@ -4696,6 +4809,7 @@ export function DisplayPage(props: {
             <small>{d.themeHint}</small>
           </div>
         </div>
+        </Group>
       </section>
     </AdminLayout>
   );

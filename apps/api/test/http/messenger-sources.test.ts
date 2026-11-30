@@ -93,12 +93,12 @@ describe("Sources of a Source Type with a catalogue and a live setup step", () =
     expect(page).toMatch(/<button type="submit" role="switch" aria-checked="true" aria-label="Enable WhatsApp" disabled="" class="fam-switch">/);
     expect(page).toContain("Locked while a Source uses WhatsApp.");
     // Named after its Messenger, with the chats it reads rather than what the plugin set.
-    expect(page).toMatch(/<span class="fam-row__label">WhatsApp<\/span><span class="fam-row__hint">Chats: none yet<\/span>/);
+    expect(page).toMatch(/<span class="fam-row__label"><span class="fam-ellipsis" title="WhatsApp">WhatsApp<\/span><\/span><span class="fam-row__hint fam-ellipsis" title="Chats: none yet">Chats: none yet<\/span>/);
     expect(page).not.toContain("account-1");
 
     await instance.post(`/admin/sources/${added.id}/name`, { name: "Class 3b" }, { cookie });
     const renamed = await sourceTypePage();
-    expect(renamed).toMatch(/<span class="fam-row__label">Class 3b<\/span><span class="fam-row__hint">Chats: none yet<\/span>/);
+    expect(renamed).toMatch(/<span class="fam-row__label"><span class="fam-ellipsis" title="Class 3b">Class 3b<\/span><\/span><span class="fam-row__hint fam-ellipsis" title="Chats: none yet">Chats: none yet<\/span>/);
   });
 
   it("opens the form of a Messenger's account with that Messenger given, not shown", async () => {

@@ -56,7 +56,8 @@ describe("Recovery Kit over HTTP", () => {
 
     const unconfirmed = await (await instance.get("/admin/recovery-kit", { cookie })).text();
 
-    expect(unconfirmed).toContain("qwen3.5:9b");
+    // Nor does it show the settings list, which loads the LLM status, until then.
+    expect(unconfirmed).not.toContain('<nav class="fam-settings__nav"');
     expect(unconfirmed).not.toContain("hx-get=");
 
     await instance.post("/admin/recovery-kit/confirm", { saved: "yes" }, { cookie });

@@ -75,7 +75,7 @@ describe("Sources in the Admin area", () => {
     // Its row is named after its first setting and leads to its own page, where it is edited.
     const list = await page();
     expect(list).toMatch(new RegExp(`<a class="fam-row__link" href="/admin/sources/${source!.id}">[\\s\\S]*?https://calendar.example.org`));
-    expect(list).toContain('<span class="fam-row__hint">every 10 minutes</span>');
+    expect(list).toContain('<span class="fam-row__hint fam-ellipsis" title="every 10 minutes">every 10 minutes</span>');
     expect(list, "whether a secret is stored says nothing in a row").not.toContain("secret stored");
     const own = await get(`/admin/sources/${source!.id}`);
     expect(own).toContain('<a href="/admin/source-types/calendar">Calendar</a>');
@@ -122,7 +122,7 @@ describe("Sources in the Admin area", () => {
 
     const list = await page();
     expect(list).toMatch(/<button type="submit" role="switch" aria-checked="true" aria-label="Enable Calendar" disabled="" class="fam-switch">/);
-    expect(list).toContain("Locked while Calendar has Sources.");
+    expect(list).toContain("Stays on while Calendar has Sources; remove all its Sources first.");
   });
 
   it("hides a Source from the timeline and shows it again", async () => {
@@ -156,7 +156,7 @@ describe("Sources in the Admin area", () => {
     expect(await instance.app.sources.list()).toMatchObject([{ name: "School calendar" }]);
     expect(await own()).toContain('value="School calendar"');
     expect(await page()).toMatch(
-      /<span class="fam-row__label">School calendar<\/span><span class="fam-row__hint">https:\/\/calendar.example.org · every 10 minutes<\/span>/,
+      /<span class="fam-row__label"><span class="fam-ellipsis" title="School calendar">School calendar<\/span><\/span><span class="fam-row__hint fam-ellipsis" title="https:\/\/calendar.example.org · every 10 minutes">https:\/\/calendar.example.org · every 10 minutes<\/span>/,
     );
 
     const tooLong = await instance.post(`/admin/sources/${added.id}/name`, { name: "x".repeat(41) }, { cookie });
@@ -166,7 +166,7 @@ describe("Sources in the Admin area", () => {
 
     await instance.post(`/admin/sources/${added.id}/name`, { name: " " }, { cookie });
     expect(await instance.app.sources.list()).toMatchObject([{ name: null }]);
-    expect(await page()).toMatch(/<span class="fam-row__label">https:\/\/calendar.example.org<\/span><span class="fam-row__hint">every 10 minutes<\/span>/);
+    expect(await page()).toMatch(/<span class="fam-row__label"><span class="fam-ellipsis" title="https:\/\/calendar.example.org">https:\/\/calendar.example.org<\/span><\/span><span class="fam-row__hint fam-ellipsis" title="every 10 minutes">every 10 minutes<\/span>/);
 
     // The Source's one form saves its name with its settings; a name it refuses leaves both as they were.
     const refused = await instance.post(`/admin/sources/${added.id}`, { name: "x".repeat(41), "plain.url": "https://other.example.org" }, { cookie });
