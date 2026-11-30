@@ -210,6 +210,6 @@ describe("the Theme of a browser", () => {
     expect(page.indexOf('localStorage.getItem("fam-theme")')).toBeLessThan(page.indexOf('href="/static/tokens.css"'));
     expect(page).toContain('class="fam-theme" data-theme-switch="true"');
     expect(page).toContain('aria-label="Appearance: as the device. Switch to light."');
-    expect(page).toContain('data-dark="Appearance: dark. Switch to as the device."');
+    expect(page).toContain('data-dark="Appearance: dark. Switch to: as the device."');
   });
 });

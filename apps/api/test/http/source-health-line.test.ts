@@ -70,7 +70,7 @@ describe("a Source's health line, kept up to date without reloading", () => {
     expect(shown).toContain("Continue setup");
     expect(await (await instance.get(`/admin/sources/${sourceId}/fix`, { cookie })).text()).toContain("Set up a Source");
     const list = await (await instance.get("/admin/sources", { cookie })).text();
-    expect(list).toContain("Setting up …");
+    expect(list).toContain("Setting up…");
     testPluginControls.settingUp("school-mail", null);
   });
 

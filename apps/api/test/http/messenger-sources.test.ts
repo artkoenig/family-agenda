@@ -221,7 +221,7 @@ describe("Sources of a Source Type with a catalogue and a live setup step", () =
     const release = testPluginControls.holdAdding("bridged");
 
     const { page, adding } = await addHeld();
-    expect(page).toContain("Setting up …");
+    expect(page).toContain("Setting up…");
     expect(page).toContain("fam-spinner");
     expect(await (await instance.get(`${adding}/row`, { cookie })).text()).toContain("fam-spinner");
     expect((await instance.get(adding, { cookie })).headers.get("location")).toBe("/admin/source-types/bridged");

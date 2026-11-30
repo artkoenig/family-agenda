@@ -75,7 +75,7 @@ describe("Assigning a Source to Family Members in the Admin area", () => {
     );
     await instance.app.polling.pollDue();
 
-    expect(await page()).toContain("it never reported (ghost)");
+    expect(await page()).toContain("it had not reported before (ghost)");
   });
 
   it("has no Attribution Rules page any more", async () => {

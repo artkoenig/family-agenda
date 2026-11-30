@@ -115,7 +115,7 @@ describe("choosing the model on the AI page", () => {
     const html = await status();
 
     expect(html).toContain('<input id="model"');
-    expect(html).toContain("The endpoint lists no models; enter the name of one.");
+    expect(html).toContain("The endpoint lists no models. Enter the model name by hand.");
   });
 
   it("explains a failing endpoint, and why it lists no models", async () => {
