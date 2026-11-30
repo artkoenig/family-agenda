@@ -154,6 +154,53 @@ document.addEventListener("change", (event) => {
 `;
 
 /**
+ * On a phone the settings list is a row of pills that scrolls sideways: it starts scrolled so that
+ * the current section's pill is in the middle, never past the edge.
+ */
+const currentSectionInView = `
+{
+  const nav = document.querySelector(".fam-settings__nav");
+  const current = nav?.querySelector("[aria-current]");
+  if (nav && current && nav.scrollWidth > nav.clientWidth) {
+    nav.scrollLeft += current.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - current.offsetWidth) / 2;
+  }
+}
+`;
+
+/**
+ * Puts the photo chosen in a `.fam-looks` on its preview, and takes it off when the preview's badge
+ * removes it; without a chosen photo, the preview goes back to its `data-photo`, the one they have.
+ * While a photo shows, the colour and avatar it stands in for cannot be chosen.
+ */
+const photoPreview = `
+document.addEventListener("change", (event) => {
+  const looks = event.target.closest?.(".fam-looks");
+  const photo = looks?.querySelector(".fam-looks__photo");
+  if (!photo) return;
+  const file = looks.querySelector(".fam-looks__file");
+  const remove = looks.querySelector(".fam-looks__remove input");
+  if (event.target !== file && event.target !== remove) return;
+  const chosen = file.files?.[0];
+  if (event.target === remove && remove.checked) file.value = "";
+  if (event.target === file && chosen) remove.checked = false;
+  if (photo.src.startsWith("blob:")) URL.revokeObjectURL(photo.src);
+  const src = file.files?.[0] ? URL.createObjectURL(file.files[0]) : remove.checked ? undefined : photo.dataset.photo;
+  if (src) photo.src = src;
+  else photo.removeAttribute("src");
+  photo.hidden = !src;
+  syncChoices(looks);
+});
+// The colour and avatar a photo stands in for are out of reach for the keyboard too, as the stylesheet greys them.
+const syncChoices = (looks) => {
+  const choices = looks.querySelector(".fam-looks__choices");
+  if (choices) choices.inert = !looks.querySelector(".fam-looks__photo").hidden && !looks.querySelector(".fam-looks__remove input").checked;
+};
+const syncAllChoices = () => { for (const looks of document.querySelectorAll(".fam-looks")) syncChoices(looks); };
+document.body.addEventListener("htmx:afterSettle", syncAllChoices);
+syncAllChoices();
+`;
+
+/**
  * A page in the Family Agenda design system: its tokens and component classes come from
  * `/static/tokens.css` and `/static/design.css` (`design/`). An Agenda is the Family's timeline; every
  * other page belongs to the Admin area, `narrow` for signing in.
@@ -204,7 +251,7 @@ export function Layout(props: {
               <LegalFooter />
             </div>
           )}
-          <script>{raw(agenda ? themeSwitches : modalDialogs + copyButtons + themeSwitches + submitOnChange + lazyFragmentErrors + editGuards)}</script>
+          <script>{raw(agenda ? themeSwitches : modalDialogs + currentSectionInView + photoPreview + copyButtons + themeSwitches + submitOnChange + lazyFragmentErrors + editGuards)}</script>
         </body>
       </html>
     </>

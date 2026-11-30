@@ -114,7 +114,37 @@
 .fam-looks:has(input[name="colour"][value="7"]:checked) .fam-looks__preview { background-color: var(--member-7); }
 .fam-looks:has(input[name="colour"][value="8"]:checked) .fam-looks__preview { background-color: var(--member-8); }
 .fam-looks:has(input[name="avatar"]:not([value=""]):checked) .fam-looks__initial { visibility: hidden; }
+/* The preview picks a photo when clicked; the photo covers the colour and the avatar, unless it is to be removed. */
+.fam-looks__picker { position: relative; flex: none; }
+.fam-looks__preview { position: relative; overflow: visible; cursor: pointer; }
+.fam-looks__file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.fam-looks__preview:has(.fam-looks__file:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
+.fam-looks__photo { position: absolute; inset: 0; border-radius: inherit; }
+.fam-looks__photo[hidden], .fam-looks:has(.fam-looks__remove input:checked) .fam-looks__photo { display: none; }
+.fam-looks__camera, .fam-looks__remove {
+  position: absolute; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full);
+  background: var(--surface-raised); color: var(--ink); box-shadow: 0 0 0 2px var(--surface), 0 1px 3px rgb(0 0 0 / .25);
+}
+.fam-looks__camera { right: -2px; bottom: -2px; }
+.fam-looks__remove { top: -2px; right: -2px; cursor: pointer; display: none; }
+.fam-looks:has(.fam-looks__photo:not([hidden])):not(:has(.fam-looks__remove input:checked)) .fam-looks__remove { display: grid; }
+.fam-looks__choices { display: grid; gap: var(--space-4); transition: opacity .2s; }
+.fam-looks:has(.fam-looks__photo:not([hidden])):not(:has(.fam-looks__remove input:checked)) .fam-looks__choices { opacity: .4; pointer-events: none; }
+.fam-looks__remove input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fam-looks__remove:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .fam-looks__preview:hover .fam-looks__camera, .fam-looks__remove:hover { background: var(--hearth-tint); }
+}
 @media (prefers-reduced-motion: reduce) { .fam-looks__preview { transition: none; } }
+/* The animals fold away while none is chosen. */
+.fam-looks__animals > summary {
+  display: flex; align-items: center; gap: var(--space-2); width: fit-content; cursor: pointer;
+  font-weight: 600; list-style: none; min-height: 44px;
+}
+.fam-looks__animals > summary::-webkit-details-marker { display: none; }
+.fam-looks__animals > summary::after { content: "›"; font-size: 20px; color: var(--ink-muted); transition: transform .15s; }
+.fam-looks__animals[open] > summary::after { transform: rotate(90deg); }
+.fam-looks__animals > fieldset { border: 0; margin: 0; padding: 0; }
 /* "All": the whole Family as three member dots in a well. */
 .fam-avatar--all {
   background:
@@ -520,7 +550,9 @@ html[data-theme-mode="dark"] .fam-theme__icon--dark { display: block; }
 .fam-settings__account { display: flex; align-items: center; gap: var(--space-3); }
 .fam-settings__account form { margin: 0; }
 .fam-settings__who { color: var(--ink-muted); font-size: 14px; }
-.fam-settings { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); max-width: 1200px; margin: 0 auto; padding: var(--space-6); }
+.fam-settings { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); max-width: 1280px; margin: 0 auto; padding: var(--space-6); }
+/* Without the settings list, while the Recovery Kit is still to be saved: the one section, centred. */
+.fam-settings--single { max-width: 880px; }
 .fam-settings__nav { flex: 1 1 260px; max-width: 320px; display: flex; flex-direction: column; gap: var(--space-1); }
 .fam-settings__group {
   padding: var(--space-4) var(--space-3) var(--space-1); font-size: 13px; line-height: 16px; font-weight: 800;
@@ -547,9 +579,33 @@ html[data-theme-mode="dark"] .fam-theme__icon--dark { display: block; }
 .fam-settings__main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
 .fam-settings__main > * { margin-top: 0; margin-bottom: 0; }
 .fam-settings__main .fam-empty { border: 0; padding: 0; }
+/* A list with nothing in it yet: what belongs there and how to add the first. */
+.fam-empty-state {
+  display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-6) var(--space-5);
+  border: 1px dashed var(--line); border-radius: var(--radius-lg); background: var(--surface-sunken);
+}
+.fam-empty-state__title { margin: 0; font-size: 18px; line-height: 26px; }
+.fam-empty-state__body { margin: 0 0 var(--space-2); color: var(--ink-muted); max-width: 52ch; }
+/* The first steps of a new Instance, gone once the Family can open an Agenda. */
+.fam-checklist__steps { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
+.fam-checklist__step { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-2) 0; }
+.fam-checklist__mark {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full);
+  border: 2px solid var(--line); color: var(--ink-muted); font-size: 14px; font-weight: 700;
+}
+.fam-checklist__step--done .fam-checklist__mark { background: var(--hearth); border-color: var(--hearth); color: var(--on-hearth); }
+.fam-checklist__text { display: grid; gap: 2px; min-width: 0; }
+.fam-checklist__label { font-weight: 600; }
+a.fam-checklist__label { color: var(--hearth-strong); }
+.fam-checklist__label[aria-current] { text-decoration-thickness: 2px; }
+.fam-checklist__step--done .fam-checklist__label { color: var(--ink-muted); font-weight: 500; text-decoration: line-through; }
+.fam-checklist__hint { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+/* One line, cut with an ellipsis; its title holds all of it. */
+.fam-ellipsis { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fam-row__label:has(> .fam-ellipsis) { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .fam-breadcrumb { color: var(--ink-muted); font-size: 14px; line-height: 20px; margin-bottom: calc(-1 * var(--space-4)); }
 .fam-section-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
-.fam-section-header__text { display: flex; flex-direction: column; gap: var(--space-1); max-width: 560px; }
+.fam-section-header__text { display: flex; flex-direction: column; gap: var(--space-1); max-width: 68ch; }
 .fam-section-header__heading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .fam-section-header__title { margin: 0; font-size: 26px; line-height: 32px; font-weight: 700; }
 .fam-section-header__description { margin: 0; color: var(--ink-muted); }
@@ -634,7 +690,7 @@ html[data-theme-mode="dark"] .fam-theme__icon--dark { display: block; }
 .fam-switch[aria-checked="true"] { background: var(--hearth); border-color: var(--hearth); }
 @media (hover: hover) { .fam-switch[aria-checked="true"]:hover { background: var(--hearth-strong); border-color: var(--hearth-strong); } }
 .fam-switch[aria-checked="true"]::after { left: 24px; background: var(--on-hearth); }
-.fam-switch:disabled { cursor: not-allowed; }
+.fam-switch:disabled { cursor: not-allowed; opacity: .6; }
 @media (hover: hover) { .fam-switch[aria-checked="true"]:disabled:hover { background: var(--hearth); border-color: var(--hearth); } }
 .fam-switch__lock { position: absolute; top: 8px; left: 28px; z-index: 1; color: var(--hearth); }
 @media (prefers-reduced-motion: reduce) { .fam-switch, .fam-switch::after { transition: none; } }
@@ -733,12 +789,19 @@ html[data-theme-mode="dark"] .fam-theme__icon--dark { display: block; }
 
 /* On a phone the settings list becomes a row of sections above the details. */
 @media (max-width: 719px) {
-  .fam-settings__header { padding: var(--space-3) var(--space-4); }
+  /* One row: the brand, the Agenda and signing out; the email address is left out. */
+  .fam-settings__header { flex-wrap: nowrap; padding: var(--space-2) var(--space-4); }
+  .fam-settings__brand > span, .fam-settings__who { display: none; }
+  .fam-settings__account { gap: var(--space-1); }
   .fam-settings { gap: var(--space-5); padding: var(--space-4); }
   .fam-settings__nav {
     flex: 1 1 100%; max-width: none; flex-direction: row; gap: var(--space-2);
-    overflow-x: auto; margin: 0 calc(-1 * var(--space-4)); padding: 2px var(--space-4) var(--space-1);
+    overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-4)); padding: 2px var(--space-4) var(--space-1);
+    /* The pills fade out at either edge, so that more of them is seen to be there. */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--space-4), #000 calc(100% - var(--space-6)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--space-4), #000 calc(100% - var(--space-6)), transparent);
   }
+  .fam-settings__nav::-webkit-scrollbar { display: none; }
   .fam-settings__group, .fam-settings__version, .fam-navitem__icon, .fam-navitem__summary { display: none; }
   .fam-navitem { flex: none; min-height: 40px; padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-full); white-space: nowrap; }
   .fam-navitem[aria-current] { border-color: var(--hearth); }

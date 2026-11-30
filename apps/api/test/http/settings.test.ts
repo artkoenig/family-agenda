@@ -66,7 +66,7 @@ describe("the settings in the Admin area", () => {
   });
 
   it("creates an Agenda in a dialog, showing why it was refused there", async () => {
-    expect(dialogOf(await get("/admin/agendas/new"))).toContain("Create Agenda");
+    expect(dialogOf(await get("/admin/agendas/new"))).toContain("Add Agenda");
     const farAhead = await instance.post("/admin/agendas", { horizonDays: "90" }, { cookie });
     expect(dialogOf(await farAhead.text())).toContain("between 1 and 31 days");
   });
