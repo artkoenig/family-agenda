@@ -60,10 +60,10 @@ describe("The catalogue of a Source Type, loaded as a fragment of its page", () 
     const release = testPluginControls.holdAdding("bridged");
     await instance.post("/admin/sources", { sourceTypeId: "bridged", "plain.messenger": "whatsapp" }, { cookie });
     const page = await (await instance.get("/admin/source-types/bridged", { cookie })).text();
-    expect(page).toContain("Setting up …");
+    expect(page).toContain("Setting up…");
     expect(page).toContain("Loading Networks…");
     const fragment = await (await instance.get("/admin/source-types/bridged/catalogue", { cookie })).text();
-    expect(fragment, "not twice").not.toContain("Setting up …");
+    expect(fragment, "not twice").not.toContain("Setting up…");
     release();
   });
 

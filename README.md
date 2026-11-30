@@ -54,7 +54,7 @@ School timetables, club calendars, school mails with PDF attachments, parent cha
 3. **Items**: findings become **Events**, **Lessons** and **Tasks**, each attributed to the Family Members it concerns.
 4. **Agendas**: one per Family Member, or one for the whole Family, as a timeline of days or a Task List.
 
-Agendas open without signing in on the home network (kitchen tablet, phones). Away from home, a secret, revocable **Agenda Link** opens a single Agenda. Sources, members and agendas are managed in the Admin area.
+Agendas open without signing in, through a secret, revocable **Agenda Link** (kitchen tablet, phones, at home or away). Sources, members and agendas are managed in the Admin area.
 
 ## 🚀 Install & start
 

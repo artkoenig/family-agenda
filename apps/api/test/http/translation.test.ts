@@ -85,8 +85,8 @@ describe("the pages in the Family Language", () => {
   });
 
   it.each([
-    { language: "en", one: "1 Agenda on the home network", two: "2 Agendas on the home network", day: "Everyone · 1 day", days: "Everyone · 2 days" },
-    { language: "de", one: "1 Agenda im Heimnetz", two: "2 Agenden im Heimnetz", day: "Alle · 1 Tag", days: "Alle · 2 Tage" },
+    { language: "en", one: "1 Agenda", two: "2 Agendas", day: "Everyone · 1 day", days: "Everyone · 2 days" },
+    { language: "de", one: "1 Agenda", two: "2 Agenden", day: "Alle · 1 Tag", days: "Alle · 2 Tage" },
   ] as const)("counts in the plural forms of $language", async ({ language, one, two, day, days }) => {
     await setUp(language);
     const agendas = language === "de" ? "Agenden" : "Agendas";
