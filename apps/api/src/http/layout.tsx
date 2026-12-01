@@ -90,6 +90,12 @@ for (const button of document.querySelectorAll("button[data-copy]")) {
 `;
 
 /**
+ * The colour of the browser's or the installed app's bars above and below a page, as its `--surface`
+ * in `tokens.css`: by the device's colour scheme, or by the Theme chosen on the page (`themeBoot`).
+ */
+const barColours = { light: "#faf6f0", dark: "#1c1814" } as const;
+
+/**
  * The Theme of this browser: `light`, `dark`, or none to follow the device. It is read before the
  * first paint, so that a dark page does not flash light, and kept in `localStorage` only; the
  * Instance does not know it. `data-theme` fixes the tokens (`tokens.css`); `data-theme-mode` names
@@ -97,11 +103,18 @@ for (const button of document.querySelectorAll("button[data-copy]")) {
  */
 const themeBoot = `
 document.documentElement.dataset.scripted = "";
+const barColours = ${JSON.stringify(barColours)};
+const paintBars = (mode) => {
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    meta.content = barColours[mode === "system" ? meta.dataset.scheme : mode];
+  }
+};
 try {
   const theme = localStorage.getItem("fam-theme");
   if (theme === "light" || theme === "dark") {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.themeMode = theme;
+    paintBars(theme);
   }
 } catch {}
 `;
@@ -133,6 +146,7 @@ const chooseTheme = (mode) => {
   if (mode === "system") delete root.dataset.theme;
   else root.dataset.theme = mode;
   root.dataset.themeMode = mode;
+  paintBars(mode);
   syncThemeSwitches();
 };
 document.addEventListener("click", (event) => {
@@ -225,11 +239,11 @@ export function Layout(props: {
           {/* An Agenda fills the screen of an installed app, notch included; its bar pads for the safe area. */}
           <meta name="viewport" content={agenda ? "width=device-width, initial-scale=1, viewport-fit=cover" : "width=device-width, initial-scale=1"} />
           <meta name="color-scheme" content="light dark" />
+          <meta name="theme-color" content={barColours.light} media="(prefers-color-scheme: light)" data-scheme="light" />
+          <meta name="theme-color" content={barColours.dark} media="(prefers-color-scheme: dark)" data-scheme="dark" />
           {props.manifest ? (
             <>
               <link rel="manifest" href={props.manifest} />
-              <meta name="theme-color" content="#faf6f0" media="(prefers-color-scheme: light)" />
-              <meta name="theme-color" content="#1c1814" media="(prefers-color-scheme: dark)" />
               <meta name="apple-mobile-web-app-capable" content="yes" />
               <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
               <link rel="apple-touch-icon" href={href(prefix, iconUrl("apple-touch-icon.png"))} />

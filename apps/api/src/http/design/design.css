@@ -338,7 +338,7 @@ html[data-theme-mode="dark"] .fam-theme__icon--dark { display: block; }
 /* An Event or a Task as a row: its time or tick, its title with what else to know below, its avatars. */
 .fam-item { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3); border-bottom: 1px solid var(--line); }
 .fam-item__lead { flex: none; min-width: var(--time-column); color: var(--ink-muted); }
-.fam-item__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fam-item__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 .fam-item__title { font-weight: 600; }
 .fam-item__meta { color: var(--ink-muted); font-size: 14px; line-height: 20px; }
 /* A Task's description: its lines as paragraphs, its `- ` lines as a list. */
