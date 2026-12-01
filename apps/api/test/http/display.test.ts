@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -211,5 +212,27 @@ describe("the Theme of a browser", () => {
     expect(page).toContain('class="fam-theme" data-theme-switch="true"');
     expect(page).toContain('aria-label="Appearance: as the device. Switch to light."');
     expect(page).toContain('data-dark="Appearance: dark. Switch to: as the device."');
+  });
+
+  it("colours the bars of the browser as every page, by the device or by the Theme chosen", async () => {
+    const page = await (await instance.get("/admin/sign-in")).text();
+    const bars = () => [
+      { content: "#faf6f0", dataset: { scheme: "light" } },
+      { content: "#1c1814", dataset: { scheme: "dark" } },
+    ];
+    const boot = /<script>(\s*document\.documentElement\.dataset\.scripted[\s\S]*?)<\/script>/.exec(page)?.[1] ?? "";
+    const coloursWith = (theme: string | null) => {
+      const metas = bars();
+      const document = { documentElement: { dataset: {} }, querySelectorAll: () => metas };
+      runInNewContext(boot, { document, localStorage: { getItem: () => theme } });
+      return metas.map((meta) => meta.content);
+    };
+
+    expect(page).toContain('<meta name="theme-color" content="#faf6f0" media="(prefers-color-scheme: light)"');
+    expect(page).toContain('<meta name="theme-color" content="#1c1814" media="(prefers-color-scheme: dark)"');
+    expect(coloursWith(null)).toEqual(["#faf6f0", "#1c1814"]);
+    expect(coloursWith("dark")).toEqual(["#1c1814", "#1c1814"]);
+    expect(coloursWith("light")).toEqual(["#faf6f0", "#faf6f0"]);
+    expect(page).toContain("paintBars(mode);");
   });
 });
