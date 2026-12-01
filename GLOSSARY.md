@@ -229,20 +229,12 @@ A secret, revocable link that opens one Agenda from outside the home network.
 _Avoid_: Share link, token, magic link (a magic link signs someone in; an Agenda Link signs no one in)
 
 **Busy Link**:
-A secret, revocable link to an Agenda's Busy Times only, for a parent's work calendar: it tells when, never what, and opens no Agenda.
+A secret, revocable link to an Agenda's Blockers only, for a parent's work calendar: it tells when, never what, and opens no Agenda.
 _Avoid_: Free/busy feed, work calendar link, privacy link
 
-**Busy Time**:
-A span a parent is not free because of the Family: a timed Event or a Pickup, widened by the Travel Time; overlapping ones count as one.
-_Avoid_: Blocker, busy slot, block
-
-**Pickup**:
-The moment a Family Member's School Day ends, after its last Lesson not cancelled; derived from the Timetable, not an Item.
-_Avoid_: Collection, school end, Abholung
-
-**Travel Time**:
-The time a parent needs to get to or from a Family Member, chosen by an Admin, that widens each Busy Time.
-_Avoid_: Buffer, padding, Fahrzeit
+**Blocker**:
+A span a Busy Link shows as taken: a timed Event, or the end of a Family Member's School Day, widened by the time to get there and back; overlapping ones are one Blocker.
+_Avoid_: Busy time, busy slot, block, pickup
 
 **Invitation link**:
 The link in the email inviting someone to become an Admin of a Family. It starts Single sign-on with a one-time token for the invitee's email, which verifies that email and lets someone without an account create one, even while registration is closed; it works once and expires with the invitation (ADR-0011).
