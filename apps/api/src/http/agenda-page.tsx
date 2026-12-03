@@ -1007,7 +1007,7 @@ function DeleteItem(props: { messageId: string; itemId: string; title: string })
   const { t } = useTranslation();
   const prefix = usePathPrefix();
   return (
-    <form method="post" action={href(prefix, `/admin/items/${props.itemId}/delete`)}>
+    <form class="fam-item__action" method="post" action={href(prefix, `/admin/items/${props.itemId}/delete`)}>
       <input type="hidden" name="message" value={props.messageId} />
       <button type="submit" class="fam-button fam-button--secondary" aria-label={`${t.message.deleteItem}: ${props.title}`}>
         {t.message.deleteItem}

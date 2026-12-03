@@ -398,6 +398,10 @@ html[data-theme-mode="dark"] .fam-theme__icon--dark { display: block; }
 .fam-task--overdue { background: var(--danger-tint); box-shadow: inset 3px 0 0 var(--danger); }
 .fam-task--overdue .fam-task__status { color: var(--danger); font-weight: 600; }
 .fam-task--done .fam-item__title { color: var(--ink-muted); font-weight: 400; }
+/* A row's action, such as deleting an Item read from a message, on a line of its own beneath the row, in line with its title, so a phone leaves the title its width. */
+.fam-item:has(> .fam-item__action) { flex-wrap: wrap; }
+.fam-item__action { flex: 1 0 100%; display: flex; margin: 0; padding-left: calc(var(--time-column) + var(--space-3)); }
+.fam-task > form.fam-item__action { display: flex; padding-left: calc(var(--control-height) - 12px + var(--space-3)); }
 
 /* Timeline: loading more days ------------------------------------------ */
 .fam-more { display: flex; justify-content: center; padding: var(--space-4) 0; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
