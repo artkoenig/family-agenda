@@ -45,6 +45,8 @@ describe("an Agenda as an app on the home screen", () => {
       start_url: `/agendas/${agenda}`,
       scope: `/agendas/${agenda}`,
       display: "standalone",
+      background_color: "#1c1814",
+      theme_color: "#1c1814",
       icons: [
         { src: versioned("icon-192.png"), sizes: "192x192", type: "image/png" },
         { src: versioned("icon-512.png"), sizes: "512x512", type: "image/png" },
