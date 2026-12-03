@@ -1,4 +1,5 @@
 import { iconUrl, icons } from "./design/icons.js";
+import { barColours } from "./layout";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -439,8 +440,12 @@ export function createHttpApp(application: Application, options: HttpOptions) {
         start_url: address,
         scope: address,
         display: "standalone",
-        background_color: "#faf6f0",
-        theme_color: "#faf6f0",
+        // Dark, whatever the device's colour scheme: Chrome on Android paints the navigation bar of an
+        // installed app from these, read once at install, and ignores `color_scheme_dark`
+        // (w3c/manifest#1207). A light one framed every dark page in white; a dark one under a light
+        // page is the lesser fault. The status bar still follows each page's `theme-color`.
+        background_color: barColours.dark,
+        theme_color: barColours.dark,
         icons: [
           { src: icon192, sizes: "192x192", type: "image/png" },
           { src: icon512, sizes: "512x512", type: "image/png" },

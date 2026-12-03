@@ -92,8 +92,9 @@ for (const button of document.querySelectorAll("button[data-copy]")) {
 /**
  * The colour of the browser's or the installed app's bars above and below a page, as its `--surface`
  * in `tokens.css`: by the device's colour scheme, or by the Theme chosen on the page (`themeBoot`).
+ * An installed Agenda's manifest names the dark one, for its splash screen and navigation bar.
  */
-const barColours = { light: "#faf6f0", dark: "#1c1814" } as const;
+export const barColours = { light: "#faf6f0", dark: "#1c1814" } as const;
 
 /**
  * The Theme of this browser: `light`, `dark`, or none to follow the device. It is read before the
