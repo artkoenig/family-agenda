@@ -296,7 +296,7 @@ importers:
         version: 31.0.1
       pg-boss:
         specifier: ^12.38.0
-        version: 12.40.1(@opentelemetry/api@1.10.0)
+        version: 12.41.0(@opentelemetry/api@1.10.0)
 
   apps/worker:
     dependencies:
@@ -326,7 +326,7 @@ importers:
         version: 8.23.1
       pg-boss:
         specifier: ^12.38.0
-        version: 12.40.1(@opentelemetry/api@1.10.0)
+        version: 12.41.0(@opentelemetry/api@1.10.0)
     devDependencies:
       '@electric-sql/pglite':
         specifier: ^0.6.0
@@ -2702,8 +2702,8 @@ packages:
   path-parse@1.0.7:
     resolution: {integrity: sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==}
 
-  pg-boss@12.40.1:
-    resolution: {integrity: sha512-jw3BS4gHmgy/ZQ7W52iBlU4YeXW3D2DllYN1xB/ew0RKMOBkR5GZhEdYXOxe8kpJYXQ4OUgsCneSbOjSxw+7AQ==}
+  pg-boss@12.41.0:
+    resolution: {integrity: sha512-ZYkxHbBmgMOD7WnTtkJFAQmHJa9B8DPy2zJdLCiiXH1Q0Cw+EdbQcosMzg8ElI+Y4+PAiOFaRvn+6A7YpDD4Cg==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -5328,7 +5328,7 @@ snapshots:
 
   path-parse@1.0.7: {}
 
-  pg-boss@12.40.1(@opentelemetry/api@1.10.0):
+  pg-boss@12.41.0(@opentelemetry/api@1.10.0):
     dependencies:
       '@opentelemetry/api': 1.10.0
       cron-parser: 5.10.7
