@@ -36,7 +36,7 @@ import type { Child } from "hono/jsx";
 import { bodyLimit } from "hono/body-limit";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { csrf } from "hono/csrf";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import {
   sessionLifetimeMs,
   type AdmittedIdentity,
@@ -717,7 +717,7 @@ export function createHttpApp(application: Application, options: HttpOptions) {
     };
   };
 
-  const requireAdmin = createMiddleware<Env>(async (c, next) => {
+  const requireAdmin = defineMiddleware<Env>(async (c, next) => {
     if (c.req.path === "/admin/sign-in") {
       await next();
       return;
@@ -733,7 +733,7 @@ export function createHttpApp(application: Application, options: HttpOptions) {
     await next();
   });
   // Until an Admin confirms saving the Recovery Kit, the Admin area shows only the kit (ADR-0003).
-  const requireSavedRecoveryKit = createMiddleware<Env>(async (c, next) => {
+  const requireSavedRecoveryKit = defineMiddleware<Env>(async (c, next) => {
     const exempt =
       ["/admin/sign-in", "/admin/sign-out"].includes(c.req.path) ||
       c.req.path.startsWith("/admin/recovery-kit");
@@ -746,7 +746,7 @@ export function createHttpApp(application: Application, options: HttpOptions) {
    * swapped in: a redirect, such as to sign in, or a page answered instead of the dialog, becomes
    * HX-Redirect, which htmx follows as a plain navigation.
    */
-  const dialogResponses = createMiddleware<Env>(async (c, next) => {
+  const dialogResponses = defineMiddleware<Env>(async (c, next) => {
     await next();
     if (
       c.req.header("hx-request") !== "true" ||
