@@ -24,9 +24,9 @@
     "site": "sh site/build.sh"
   },
   "devDependencies": {
-    "@barney-media/crap-typescript": "2.0.2",
+    "@barney-media/crap-typescript": "2.1.0",
     "@eslint/js": "^10.0.1",
-    "@informalsystems/quint": "0.35.0",
+    "@informalsystems/quint": "0.35.1",
     "@stryker-mutator/core": "10.2.0",
     "@stryker-mutator/vitest-runner": "10.2.0",
     "@types/node": "^26.0.0",
