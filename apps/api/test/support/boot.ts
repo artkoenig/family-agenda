@@ -24,7 +24,6 @@ import {
   bootWorker,
   type Application,
   type ApplicationConfig,
-  type SharedWiring,
 } from "../../src/composition-root";
 import { FakeClock } from "./fake-clock";
 import { acquirePostgres } from "./in-process-postgres";
@@ -157,7 +156,7 @@ export async function bootForTest(options: TestOptions = {}): Promise<TestInstan
   const otherContainers: Application[] = [];
   const otherDatabases: Awaited<ReturnType<typeof acquirePostgres>>[] = [];
   // What the process shares among its Families, wired again on each restart.
-  let shared: SharedWiring = await bootShared(config);
+  let shared = await bootShared(config);
   const instance: TestInstance = {
     app: await bootFamily(shared, config),
     clock,
