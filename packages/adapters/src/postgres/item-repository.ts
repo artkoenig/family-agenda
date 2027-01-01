@@ -667,7 +667,7 @@ async function writeStated(tx: Transaction, recordId: string, current: { id: str
 
 /** The message of the check of the schema the error is about, or null if it is about something else. */
 function checkViolated(error: unknown): string | null {
-  for (let cause: unknown = error; typeof cause === "object" && cause !== null; cause = (cause as { cause?: unknown }).cause) {
+  for (let cause = error; typeof cause === "object" && cause !== null; cause = (cause as { cause?: unknown }).cause) {
     const { code, message } = cause as { code?: unknown; message?: unknown };
     if (code === "23514") return typeof message === "string" ? message : "a check of the schema failed";
   }
